@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цена денег во времени · Калькулятор поставщика · Кузница закупок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --graphite:#1c1a1d;
+    --graphite-2:#252227;
+    --graphite-3:#2f2b31;
+    --rose:#c98b93;
+    --rose-deep:#b06b74;
+    --rose-pale:#e7c6ca;
+    --copper:#c98a5e;
+    --ink:#f3ecec;
+    --muted:#a89ea2;
+    --line:rgba(201,139,147,.22);
+    --good:#7fae86;
+    --bad:#d98a8a;
+    --warn:#d9b06a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Manrope',sans-serif;
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(201,138,94,.10), transparent 60%),
+      radial-gradient(900px 600px at -10% 20%, rgba(176,107,116,.12), transparent 55%),
+      var(--graphite);
+    color:var(--ink);
+    line-height:1.55;
+    min-height:100vh;
+    padding:32px 18px 80px;
+  }
+  .wrap{max-width:920px;margin:0 auto}
+  header.hero{
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:34px 30px 30px;
+    background:linear-gradient(160deg, rgba(47,43,49,.9), rgba(28,26,29,.75));
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::after{
+    content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;
+    background:radial-gradient(circle, rgba(201,139,147,.28), transparent 70%);
+    filter:blur(6px);
+  }
+  .kicker{
+    font-size:12.5px;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--rose);font-weight:600;margin-bottom:14px;
+  }
+  h1{
+    font-family:'Playfair Display',serif;
+    font-weight:800;
+    font-size:clamp(30px,5vw,46px);
+    line-height:1.05;
+    letter-spacing:.5px;
+  }
+  h1 .accent{color:var(--rose-pale)}
+  .sub{margin-top:14px;color:var(--muted);max-width:640px;font-size:15px}
+  .sub b{color:var(--ink);font-weight:600}
+
+  .tabs{display:flex;gap:10px;margin:26px 0 18px;flex-wrap:wrap}
+  .tab{
+    flex:1 1 220px;
+    border:1px solid var(--line);
+    background:var(--graphite-2);
+    color:var(--muted);
+    padding:14px 18px;border-radius:14px;cursor:pointer;
+    font-family:'Playfair Display',serif;font-size:18px;font-weight:600;
+    transition:.2s;text-align:left;
+  }
+  .tab small{display:block;font-family:'Manrope';font-size:11.5px;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--muted);font-weight:500;margin-top:4px}
+  .tab.active{
+    border-color:var(--rose);color:var(--ink);
+    background:linear-gradient(150deg, rgba(176,107,116,.28), rgba(47,43,49,.9));
+    box-shadow:0 8px 30px rgba(176,107,116,.18);
+  }
+  .tab.active small{color:var(--rose-pale)}
+
+  .panel{display:none}
+  .panel.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}.tab{flex:1 1 100%}}
+
+  .card{
+    border:1px solid var(--line);border-radius:16px;
+    background:var(--graphite-2);padding:22px 22px 20px;
+  }
+  .card h3{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;margin-bottom:4px}
+  .card .hint{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+
+  .field{margin-bottom:18px}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:500}
+  .field label .val{color:var(--rose-pale);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+  input[type=number]{
+    width:100%;background:var(--graphite-3);border:1px solid var(--line);
+    color:var(--ink);border-radius:10px;padding:12px 14px;font-family:'Manrope';
+    font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;
+    -moz-appearance:textfield;
+  }
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(201,139,147,.18)}
+  .btn-calc{
+    width:100%;margin-top:4px;padding:16px 18px;border:none;border-radius:14px;cursor:pointer;
+    font-family:'Playfair Display',serif;font-size:19px;font-weight:700;letter-spacing:.02em;
+    color:var(--graphite);background:linear-gradient(120deg,var(--rose-pale),var(--copper));
+    box-shadow:0 10px 30px rgba(201,138,94,.25);transition:.18s;
+  }
+  .btn-calc:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(201,138,94,.35)}
+  .btn-calc:active{transform:translateY(0)}
+  .result.hidden{display:none}
+  .await{grid-column:1 / -1;text-align:center;color:var(--muted);font-size:13.5px;
+    padding:18px;border:1px dashed var(--line);border-radius:14px}
+
+  .result{
+    border:1px solid var(--rose);border-radius:16px;padding:24px 22px;
+    background:linear-gradient(160deg, rgba(176,107,116,.20), rgba(28,26,29,.9));
+    grid-column:1 / -1;
+  }
+  .result .big{
+    font-family:'Playfair Display',serif;font-weight:800;
+    font-size:clamp(38px,7vw,58px);line-height:1;color:var(--rose-pale);
+    font-variant-numeric:tabular-nums;
+  }
+  .result .big small{font-size:22px;color:var(--muted);font-weight:600;font-family:'Manrope'}
+  .result .label{font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);margin-bottom:8px;font-weight:600}
+  .verdict{margin-top:16px;padding:14px 16px;border-radius:12px;font-size:14.5px;
+    background:rgba(28,26,29,.55);border-left:3px solid var(--rose)}
+  .verdict b{color:var(--ink)}
+  .metrics{display:flex;gap:24px;flex-wrap:wrap;margin-top:18px}
+  .metric .m-val{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+  .metric .m-lab{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .pill{display:inline-block;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:.05em}
+
+  .foot{margin-top:34px;text-align:center;color:var(--muted);font-size:12.5px}
+  .foot .brand{font-family:'Playfair Display',serif;color:var(--rose-pale);font-size:15px;letter-spacing:.04em}
+  .sign{margin-top:10px;font-style:italic;color:var(--rose)}
+  .formula{margin-top:14px;font-size:12.5px;color:var(--muted);font-family:'Manrope'}
+  .formula code{color:var(--rose-pale);background:rgba(201,139,147,.12);padding:2px 7px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">Кузница закупок · инструмент для поставщика</div>
+    <h1>Цена денег<br>во времени <span class="accent">·</span> калькулятор поставщика</h1>
+    <p class="sub">Две стороны одной сделки: <b>отсрочка</b>, которую у тебя просит клиент, и <b>скидка за предоплату</b>, которую ты можешь дать. Инструмент считает не эмоции, а годовую цену денег, чтобы ты не подарил маржу и не проспал кэш.</p>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="defer">Клиент просит отсрочку<small>Сколько это стоит тебе, % годовых</small></button>
+      <button class="tab" data-tab="prepay">Ты даёшь скидку за предоплату<small>Дороже ли это твоих денег</small></button>
+    </div>
+  </header>
+
+  <!-- ===== ВКЛАДКА 1: ОТСРОЧКА ===== -->
+  <section class="panel active" id="defer">
+    <div class="grid" style="margin-top:20px">
+      <div class="card">
+        <h3>Что просит клиент</h3>
+        <p class="hint">Клиент хочет платить не сразу, а через N дней. Ты фактически кредитуешь его своими деньгами.</p>
+        <div class="field">
+          <label>Сумма поставки, ₽</label>
+          <input type="number" id="d_sum" value="0" min="0" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>Отсрочка платежа, дней</label>
+          <input type="number" id="d_days" value="0" min="0" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>Твоя стоимость денег (кредит/овердрафт), % годовых</label>
+          <input type="number" id="d_rate" value="0" min="0" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Маржа сделки, %</label>
+          <input type="number" id="d_margin" value="0" min="0" inputmode="decimal">
+        </div>
+        <button class="btn-calc" id="d_btn">Посчитать</button>
+      </div>
+
+      <div class="card">
+        <h3>Как отбить в цене</h3>
+        <p class="hint">Наценка, которая покрывает стоимость отсрочки и оставляет маржу нетронутой.</p>
+        <div class="field">
+          <label>Надбавка за отсрочку, ₽ <span class="val" id="d_add">—</span></label>
+        </div>
+        <div class="field">
+          <label>Новая цена поставки, ₽ <span class="val" id="d_newprice">—</span></label>
+        </div>
+        <div class="field">
+          <label>Наценка к цене, % <span class="val" id="d_markup">—</span></label>
+        </div>
+        <div class="field">
+          <label>Потеря маржи, если промолчать <span class="val" id="d_marginloss">—</span></label>
+        </div>
+      </div>
+
+      <div class="await" id="d_await">Введи цифры и нажми «Посчитать» — покажу цену отсрочки в % годовых и вердикт.</div>
+      <div class="result hidden" id="d_result">
+        <div class="label">Цена предоставленной отсрочки</div>
+        <div class="big" id="d_apr">—<small> % годовых</small></div>
+        <div class="metrics">
+          <div class="metric"><div class="m-val" id="d_cost">—</div><div class="m-lab">Стоит тебе, ₽</div></div>
+          <div class="metric"><div class="m-val" id="d_eat">—</div><div class="m-lab">Съедает маржу на</div></div>
+          <div class="metric"><div class="m-val"><span class="pill" id="d_pill">—</span></div><div class="m-lab">Вердикт</div></div>
+        </div>
+        <div class="verdict" id="d_verdict">—</div>
+        <div class="formula">Формула: <code>APR = (стоимость_денег/365) × дни</code> в рублях, и годовая ставка = <code>стоимость_денег × дни/365</code> в доле от суммы.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ВКЛАДКА 2: ПРЕДОПЛАТА ===== -->
+  <section class="panel" id="prepay">
+    <div class="grid" style="margin-top:20px">
+      <div class="card">
+        <h3>Скидка, которую ты предлагаешь</h3>
+        <p class="hint">Ты даёшь скидку, чтобы клиент заплатил раньше на N дней. Вопрос — дешевле ли это, чем занять те же деньги в банке.</p>
+        <div class="field">
+          <label>Сумма поставки, ₽</label>
+          <input type="number" id="p_sum" value="0" min="0" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>Скидка за предоплату, %</label>
+          <input type="number" id="p_disc" value="0" min="0" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>На сколько раньше платит клиент, дней</label>
+          <input type="number" id="p_days" value="0" min="0" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>Твоя стоимость денег, % годовых</label>
+          <input type="number" id="p_rate" value="0" min="0" inputmode="decimal">
+        </div>
+        <button class="btn-calc" id="p_btn">Посчитать</button>
+      </div>
+
+      <div class="card">
+        <h3>Что ты покупаешь этой скидкой</h3>
+        <p class="hint">Скидка — это тоже кредит, только выданный клиенту наоборот. Сравниваем её годовую ставку с ценой твоих денег.</p>
+        <div class="field">
+          <label>Скидка в рублях <span class="val" id="p_disc_rub">—</span></label>
+        </div>
+        <div class="field">
+          <label>Годовая ставка твоей скидки <span class="val" id="p_apr">—</span></label>
+        </div>
+        <div class="field">
+          <label>Стоимость тех же денег в банке <span class="val" id="p_bankcost">—</span></label>
+        </div>
+        <div class="field">
+          <label>Выгода/переплата по сравнению с банком <span class="val" id="p_delta">—</span></label>
+        </div>
+      </div>
+
+      <div class="await" id="p_await">Введи цифры и нажми «Посчитать» — покажу, дороже ли скидка твоих денег.</div>
+      <div class="result hidden" id="p_result">
+        <div class="label">Годовая цена скидки за предоплату</div>
+        <div class="big" id="p_aprbig">—<small> % годовых</small></div>
+        <div class="metrics">
+          <div class="metric"><div class="m-val" id="p_break">—</div><div class="m-lab">Порог: скидка не дороже, если ≤</div></div>
+          <div class="metric"><div class="m-val"><span class="pill" id="p_pill">—</span></div><div class="m-lab">Вердикт</div></div>
+        </div>
+        <div class="verdict" id="p_verdict">—</div>
+        <div class="formula">Формула: <code>APR_скидки = скидка% / (100−скидка%) × 365/дни</code>. Если это выше цены твоих денег — скидка тебе невыгодна.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div class="brand">Кузница закупок · Розы и металл</div>
+    <div class="sign">«Я не делаю выводы. Я их фиксирую.»</div>
+  </div>
+</div>
+
+<script>
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+const fmt1 = n => n.toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1});
+
+// tabs
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab).classList.add('active');
+  });
+});
+
+function pill(el, text, color){el.textContent=text;el.style.background=color+'22';el.style.color=color;el.style.border='1px solid '+color+'55';}
+
+// ===== ВКЛАДКА 1 =====
+function calcDefer(){
+  const sum = +document.getElementById('d_sum').value || 0;
+  const days = +document.getElementById('d_days').value || 0;
+  const rate = +document.getElementById('d_rate').value || 0;
+  const margin = +document.getElementById('d_margin').value || 0;
+
+  const aw = document.getElementById('d_await');
+  const res = document.getElementById('d_result');
+  if(sum<=0 || days<=0 || rate<=0){
+    aw.textContent = 'Заполни сумму, дни отсрочки и стоимость денег — всё больше нуля.';
+    aw.style.display=''; res.classList.add('hidden'); return;
+  }
+  aw.style.display='none'; res.classList.remove('hidden');
+
+  // стоимость отсрочки в рублях = сумма * ставка/365 * дни
+  const cost = sum * (rate/100) * days/365;
+  const aprShare = (rate * days/365); // годовая цена этой отсрочки как % от суммы
+  const marginRub = sum * margin/100;
+  const eat = marginRub>0 ? cost/marginRub*100 : null;
+
+  // отбить в цене: новая цена так, чтобы покрыть cost
+  const newPrice = sum + cost;
+  const markup = cost/sum*100;
+
+  document.getElementById('d_apr').innerHTML = fmt1(aprShare) + '<small> % от суммы</small>';
+  document.getElementById('d_cost').textContent = fmt(cost) + ' ₽';
+  document.getElementById('d_eat').textContent = (eat===null?'—':fmt1(eat) + ' %');
+  document.getElementById('d_add').textContent = '+ ' + fmt(cost) + ' ₽';
+  document.getElementById('d_newprice').textContent = fmt(newPrice) + ' ₽';
+  document.getElementById('d_markup').textContent = '+ ' + fmt1(markup) + ' %';
+  document.getElementById('d_marginloss').textContent = '− ' + fmt(cost) + ' ₽' + (eat===null?'':' (−' + fmt1(eat) + '% маржи)');
+
+  const p = document.getElementById('d_pill');
+  const v = document.getElementById('d_verdict');
+  if(eat===null){
+    pill(p,'Без маржи','#d9b06a');
+    v.innerHTML='Отсрочка на '+days+' дней стоит тебе <b>'+fmt(cost)+' ₽</b>. Укажи маржу сделки, чтобы увидеть, какую долю прибыли она съедает. В цену заложи <b>+'+fmt1(markup)+'%</b>.';
+  } else if(eat < 10){
+    pill(p,'Терпимо','#7fae86');
+    v.innerHTML='Отсрочка съедает <b>'+fmt1(eat)+'%</b> твоей маржи. Можно дать, но всё равно заложи <b>'+fmt(cost)+' ₽</b> в цену: бесплатных денег не бывает.';
+  } else if(eat < 30){
+    pill(p,'Осторожно','#d9b06a');
+    v.innerHTML='Отсрочка на '+days+' дней съедает <b>'+fmt1(eat)+'%</b> маржи, это <b>'+fmt(cost)+' ₽</b>. Либо поднимай цену на <b>+'+fmt1(markup)+'%</b>, либо сокращай срок. Молча дарить нельзя.';
+  } else {
+    pill(p,'Опасно','#d98a8a');
+    v.innerHTML='Стоп. Отсрочка сжигает <b>'+fmt1(eat)+'%</b> маржи (<b>'+fmt(cost)+' ₽</b>). При такой цене денег ты работаешь на банк, а не на прибыль. Требуй наценку <b>+'+fmt1(markup)+'%</b> или предоплату.';
+  }
+}
+document.getElementById('d_btn').addEventListener('click',calcDefer);
+['d_sum','d_days','d_rate','d_margin'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')calcDefer();});
+});
+
+// ===== ВКЛАДКА 2 =====
+function calcPrepay(){
+  const sum = +document.getElementById('p_sum').value || 0;
+  const disc = +document.getElementById('p_disc').value || 0;
+  const days = +document.getElementById('p_days').value || 0;
+  const rate = +document.getElementById('p_rate').value || 0;
+
+  const aw = document.getElementById('p_await');
+  const res = document.getElementById('p_result');
+  if(sum<=0 || disc<=0 || days<=0 || rate<=0){
+    aw.textContent = 'Заполни сумму, скидку, дни и стоимость денег — всё больше нуля.';
+    aw.style.display=''; res.classList.add('hidden'); return;
+  }
+  if(disc>=100){
+    aw.textContent = 'Скидка не может быть 100% и больше.';
+    aw.style.display=''; res.classList.add('hidden'); return;
+  }
+  aw.style.display='none'; res.classList.remove('hidden');
+
+  const discRub = sum * disc/100;
+  // годовая ставка скидки
+  const apr = (disc/(100-disc)) * (365/days) * 100;
+  // стоимость тех же денег в банке за этот срок
+  const bankRate = rate * days/365; // % за период
+  const bankCost = sum * bankRate/100;
+  const delta = bankCost - discRub; // если >0 — скидка выгоднее банка
+
+  // порог безубыточности: скидка эквивалентна банку
+  const breakDisc = rate * days/365; // приближённо: скидка% ~ ставка*дни/365
+
+  document.getElementById('p_disc_rub').textContent = '− ' + fmt(discRub) + ' ₽';
+  document.getElementById('p_apr').textContent = fmt1(apr) + ' % годовых';
+  document.getElementById('p_bankcost').textContent = fmt(bankCost) + ' ₽ (' + fmt1(bankRate) + '% за срок)';
+  document.getElementById('p_delta').textContent = (delta>=0?'+ ':'− ') + fmt(Math.abs(delta)) + ' ₽';
+  document.getElementById('p_aprbig').innerHTML = fmt1(apr) + '<small> % годовых</small>';
+  document.getElementById('p_break').textContent = fmt1(breakDisc) + ' %';
+
+  const p = document.getElementById('p_pill');
+  const v = document.getElementById('p_verdict');
+  if(apr <= rate){
+    pill(p,'Выгодно','#7fae86');
+    v.innerHTML='Скидка <b>'+fmt1(disc)+'%</b> стоит тебе <b>'+fmt1(apr)+'% годовых</b>, это дешевле твоих денег в банке (<b>'+rate+'%</b>). Бери предоплату: <b>'+fmt(discRub)+' ₽</b> скидки дешевле <b>'+fmt(bankCost)+' ₽</b> банковских процентов. Экономия <b>'+fmt(Math.abs(delta))+' ₽</b>.';
+  } else if(apr <= rate*1.4){
+    pill(p,'На грани','#d9b06a');
+    v.innerHTML='Скидка стоит <b>'+fmt1(apr)+'% годовых</b> против <b>'+rate+'%</b> у банка. Почти паритет. Давай такую скидку, только если кэш нужен срочно или клиент рискованный. Порог безубытка — скидка <b>≤'+fmt1(breakDisc)+'%</b>.';
+  } else {
+    pill(p,'Дорого','#d98a8a');
+    v.innerHTML='Скидка <b>'+fmt1(disc)+'%</b> = <b>'+fmt1(apr)+'% годовых</b>. Это дороже, чем занять деньги в банке под <b>'+rate+'%</b>. Проще взять кредит, чем дарить <b>'+fmt(discRub)+' ₽</b>. Снизь скидку до <b>≤'+fmt1(breakDisc)+'%</b>.';
+  }
+}
+document.getElementById('p_btn').addEventListener('click',calcPrepay);
+['p_sum','p_disc','p_days','p_rate'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')calcPrepay();});
+});
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>
